@@ -81,6 +81,14 @@ namespace Demo01EfCore.Configurations
             //builder.HasOne(e => e.ManagedDepartment)
             //    .WithOne(e => e.Manager)
             //    .HasForeignKey<Department>(e => e.hamadaID).OnDelete(DeleteBehavior.Restrict);
+        
+
+
+            //builder.HasOne(e=>e.Supervisor)
+            //    .WithMany()
+            //    .HasForeignKey(e=>e.SupervisorId)
+            //    .OnDelete(DeleteBehavior.Cascade);
+
         }
     }
 }

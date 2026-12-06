@@ -42,6 +42,9 @@ namespace Demo01EfCore.Contexts
 
             public DbSet<Employee> Employees { get; set; }
             public DbSet<Department> Departments { get; set; }
+            public DbSet<Project> Projects { get; set; }
+            public DbSet<Course> Courses { get; set; }
+            public DbSet<Student> Students { get; set; }
         }
     }
 }

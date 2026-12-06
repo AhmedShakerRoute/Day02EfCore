@@ -30,28 +30,28 @@ namespace Demo01EfCore.Models
         ////decimal(18,2) => 18 Total Digits , 2 Digits After Decimal Point
         //[Column(TypeName = "decimal(10,2)")]
         ////[Precision(10,2)]
-        public decimal Salary { get; set; }
+        public decimal? Salary { get; set; }
 
         //[Range(22 , 40)] //Application Validation
-        public int Age { get; set; }
+        public int? Age { get; set; }
 
         //[Required(ErrorMessage = "Email is Required")]
         //[EmailAddress]
         //[DataType(DataType.EmailAddress)]//Application Validation UI Hint To Display Email Address [Frontend]
-        public string Email { get; set; }
+        public string? Email { get; set; }
 
         //[DataType(DataType.Password)]
-        public string Password { get; set; }
+        public string? Password { get; set; }
 
 
         //[Phone]
         //[DataType(DataType.PhoneNumber)]
-        public string Phone { get; set; }
+        public string? Phone { get; set; }
 
 
 
         //[NotMapped]
-        public string UserName => Email.Split('@')[0];
+        public string? UserName => Email.Split('@')[0];
 
         public DateTime CreationDate { get; set; }
 
@@ -66,6 +66,16 @@ namespace Demo01EfCore.Models
         #region One To One [M - M]
         public Address EmpAddress { get; set; } = null!;
 
+        #endregion
+
+        #region One - Many [O - O]
+        public EmployeeProject? ProjectEmployeeWorksOn { get; set; }
+
+        #endregion
+
+        #region Self-References
+        public int? SupervisorId { get; set; }
+        public Employee Supervisor { get; set; }
         #endregion
 
     }

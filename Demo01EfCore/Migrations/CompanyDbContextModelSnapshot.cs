@@ -23,6 +23,22 @@ namespace Demo01EfCore.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Demo01EfCore.Models.Course", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Courses");
+                });
+
             modelBuilder.Entity("Demo01EfCore.Models.Department", b =>
                 {
                     b.Property<int>("DeptId")
@@ -36,7 +52,7 @@ namespace Demo01EfCore.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETDATE()");
 
-                    b.Property<int>("ManagerId")
+                    b.Property<int?>("ManagerId")
                         .HasColumnType("int");
 
                     b.Property<string>("Name")
@@ -47,7 +63,8 @@ namespace Demo01EfCore.Migrations
                     b.HasKey("DeptId");
 
                     b.HasIndex("ManagerId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[ManagerId] IS NOT NULL");
 
                     b.ToTable("Department", "Sales");
                 });
@@ -60,7 +77,7 @@ namespace Demo01EfCore.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EmpId"), 10L, 10);
 
-                    b.Property<int>("Age")
+                    b.Property<int?>("Age")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreationDate")
@@ -79,15 +96,16 @@ namespace Demo01EfCore.Migrations
                         .HasColumnName("EmployeeName");
 
                     b.Property<string>("Password")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Phone")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<decimal>("Salary")
+                    b.Property<decimal?>("Salary")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("SupervisorId")
+                        .HasColumnType("int");
 
                     b.ComplexProperty<Dictionary<string, object>>("EmpAddress", "Demo01EfCore.Models.Employee.EmpAddress#Address", b1 =>
                         {
@@ -108,6 +126,8 @@ namespace Demo01EfCore.Migrations
 
                     b.HasKey("EmpId");
 
+                    b.HasIndex("SupervisorId");
+
                     b.ToTable("Employees", "Sales", t =>
                         {
                             t.HasCheckConstraint("CheckAgeConstraint", "Email like '_%@_%.%'");
@@ -116,20 +136,147 @@ namespace Demo01EfCore.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Demo01EfCore.Models.EmployeeProject", b =>
+                {
+                    b.Property<int>("EmpId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("int");
+
+                    b.HasKey("EmpId");
+
+                    b.HasIndex("ProjectId");
+
+                    b.ToTable("EmployeeProject");
+                });
+
+            modelBuilder.Entity("Demo01EfCore.Models.Project", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("PName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Projects");
+                });
+
+            modelBuilder.Entity("Demo01EfCore.Models.Student", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("SName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Students");
+                });
+
+            modelBuilder.Entity("Demo01EfCore.Models.StudentCourse", b =>
+                {
+                    b.Property<int>("StdId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CrsId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Grade")
+                        .HasColumnType("int");
+
+                    b.HasKey("StdId", "CrsId");
+
+                    b.HasIndex("CrsId");
+
+                    b.ToTable("StudentCourse");
+                });
+
             modelBuilder.Entity("Demo01EfCore.Models.Department", b =>
                 {
                     b.HasOne("Demo01EfCore.Models.Employee", "Manager")
                         .WithOne("ManagedDepartment")
-                        .HasForeignKey("Demo01EfCore.Models.Department", "ManagerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("Demo01EfCore.Models.Department", "ManagerId");
 
                     b.Navigation("Manager");
                 });
 
             modelBuilder.Entity("Demo01EfCore.Models.Employee", b =>
                 {
+                    b.HasOne("Demo01EfCore.Models.Employee", "Supervisor")
+                        .WithMany()
+                        .HasForeignKey("SupervisorId");
+
+                    b.Navigation("Supervisor");
+                });
+
+            modelBuilder.Entity("Demo01EfCore.Models.EmployeeProject", b =>
+                {
+                    b.HasOne("Demo01EfCore.Models.Employee", "EmployeeWorksOnProject")
+                        .WithOne("ProjectEmployeeWorksOn")
+                        .HasForeignKey("Demo01EfCore.Models.EmployeeProject", "EmpId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Demo01EfCore.Models.Project", "ProjectWorksOnEmployee")
+                        .WithMany("ProjectEmployees")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeWorksOnProject");
+
+                    b.Navigation("ProjectWorksOnEmployee");
+                });
+
+            modelBuilder.Entity("Demo01EfCore.Models.StudentCourse", b =>
+                {
+                    b.HasOne("Demo01EfCore.Models.Course", "Course")
+                        .WithMany("CourseStudents")
+                        .HasForeignKey("CrsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Demo01EfCore.Models.Student", "Student")
+                        .WithMany("StudentCourses")
+                        .HasForeignKey("StdId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("Demo01EfCore.Models.Course", b =>
+                {
+                    b.Navigation("CourseStudents");
+                });
+
+            modelBuilder.Entity("Demo01EfCore.Models.Employee", b =>
+                {
                     b.Navigation("ManagedDepartment");
+
+                    b.Navigation("ProjectEmployeeWorksOn");
+                });
+
+            modelBuilder.Entity("Demo01EfCore.Models.Project", b =>
+                {
+                    b.Navigation("ProjectEmployees");
+                });
+
+            modelBuilder.Entity("Demo01EfCore.Models.Student", b =>
+                {
+                    b.Navigation("StudentCourses");
                 });
 #pragma warning restore 612, 618
         }

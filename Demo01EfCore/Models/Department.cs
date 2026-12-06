@@ -11,9 +11,9 @@ namespace Demo01EfCore.Models
     {
         public int DeptId { get; set; }
 
-        public string Name { get; set; }
+        public string? Name { get; set; }
         public DateTime CreationDate { get; set; }
-        public int Serial { get; set; }
+        public int? Serial { get; set; }
 
         #region Manage RelationShip
         //         By Convention => Navigation Property + Id => ManagerId
@@ -24,7 +24,7 @@ namespace Demo01EfCore.Models
 
 
         [ForeignKey(nameof(Manager))]
-        public int ManagerId { get; set; }
+        public int? ManagerId { get; set; }
         [InverseProperty(nameof(Employee.ManagedDepartment))]
         public Employee Manager { get; set; }
         #endregion
